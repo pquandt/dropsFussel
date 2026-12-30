@@ -82,3 +82,7 @@ qdbus6 org.kde.KWin /Scripting org.kde.kwin.Scripting.unloadScript de.patrick.Ka
 ```
 
 </details>
+
+## Lizenz
+
+Der Quellcode steht unter der [MIT-Lizenz](LICENSE). Die fertigen Pakete enthalten außerdem Qt (LGPL 3.0) und LZ4 (BSD 2-Clause), siehe [Hinweise](installer/Lizenzen/Hinweise.txt).
