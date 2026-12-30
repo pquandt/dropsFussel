@@ -1,0 +1,18 @@
+# Build und Tests
+/katzen
+/katzen-neu
+/moc_maus.cpp
+/.gangtest
+/gangprobe.png
+
+# Generierte Bilder und Posencache
+/pfote.png
+/Vorschau.png
+/Szenen.png
+/posen.bin
+/posen.bin.*
+
+# Lokale Vorgängerversionen
+/katzen.cpp.v1
+/katzen.v1
+/v2/
