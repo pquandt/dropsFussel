@@ -1,0 +1,59 @@
+name: Installationspakete
+on:
+  workflow_dispatch:
+  push:
+    tags: ['v[0-9]+.[0-9]+.[0-9]+']
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: macos-15
+            arch: clang_64
+            file: Drops-und-Fussel-macOS-arm64.zip
+          - os: windows-2022
+            arch: win64_msvc2019_64
+            file: Drops-und-Fussel-Setup-x64.exe
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: jurplel/install-qt-action@v4
+        with:
+          version: '6.7.3'
+          arch: ${{ matrix.arch }}
+          archives: qtbase
+      - if: runner.os == 'macOS'
+        run: bash installer/macos.sh
+      - if: runner.os == 'Windows'
+        run: |
+          choco install nsis -y --no-progress
+          ./installer/windows.ps1
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.os }}
+          path: build/${{ matrix.file }}
+          if-no-files-found: error
+          compression-level: 0
+
+  draft:
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          merge-multiple: true
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" \
+            --verify-tag --draft --title "Drops und Fussel $GITHUB_REF_NAME" \
+            --notes "Mac mit Apple Silicon – ZIP entpacken und App nach Programme ziehen. Windows x64 – Setup öffnen. Die Pakete sind nicht notarisiert bzw. ohne Herausgebersignatur." \
+            Drops-und-Fussel-macOS-arm64.zip Drops-und-Fussel-Setup-x64.exe

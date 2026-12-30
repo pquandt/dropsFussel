@@ -1,0 +1,8 @@
+Drops und Fussel verwendet Qt 6.7.3 (Qt Base, dynamisch eingebunden, LGPL 3.0).
+Die Qt-Bibliotheken dürfen ausgetauscht werden. Die Lizenztexte liegen bei.
+Quellcode der verwendeten Qt-Version einschließlich der Build-Anleitung:
+https://github.com/qt/qtbase/tree/v6.7.3
+https://download.qt.io/archive/qt/6.7/6.7.3/submodules/qtbase-everywhere-src-6.7.3.tar.xz
+
+LZ4 1.10.0 (BSD 2-Clause), siehe LZ4.txt
+https://github.com/lz4/lz4/tree/v1.10.0

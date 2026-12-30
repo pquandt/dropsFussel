@@ -42,15 +42,28 @@ Start-Process build/win/Release/katzen.exe -ArgumentList '--preview' -Wait
 ./build/win/Release/katzen.exe
 ```
 
-### Windows-Installer aus dem portablen Paket bauen
+## Pakete auf GitHub veröffentlichen
 
-Das deutsche Setup verwendet NSIS 3. Es übernimmt die Dateien der portablen **LLVM-MinGW**-Version aus `build/Windows`. Entpacke dazu das Windows-ZIP unter `build/`, sodass `build/Windows/Katzen.exe` vorhanden ist. Die obige Visual-Studio-Version hat andere Laufzeitbibliotheken.
+Der [Workflow Installationspakete](../.github/workflows/release.yml) baut beide Pakete aus demselben Commit. Er verwendet Qt 6.7.3 und lädt LZ4 1.10.0 mit Prüfsummenvergleich. Der Posencache entsteht beim Build. Die fertigen Pakete gehören in die Releases und bleiben lokal unter `build/`.
+
+1. Pushe die Änderungen einschließlich Workflow, Icons, Skripten und Lizenztexten auf `main`.
+2. Öffne [Actions → Installationspakete](https://github.com/pquandt/dropsFussel/actions/workflows/release.yml) und wähle **Run workflow** für `main`. Dieser Probelauf erzeugt nur Actions-Artefakte. Entpacke das äußere Artefakt-ZIP, um an das Mac-ZIP oder das Windows-Setup zu gelangen.
+3. Prüfe auf beiden Systemen Installation, Start, Pfotenmenü und Beenden. Prüfe unter Windows auch die Deinstallation.
+4. Lege für den geprüften Commit einen neuen Versions-Tag an und pushe ihn. Beispiel für die erste Version auf dem aktuellen Commit:
 
 ```sh
-makensis -INPUTCHARSET UTF8 installer/setup.nsi
+git tag v1.0.0
+git push origin v1.0.0
 ```
 
-Unter Windows verwende `makensis.exe /INPUTCHARSET UTF8 installer\setup.nsi`. Das Ergebnis ist `build/Drops-und-Fussel-Setup-x64.exe`. Die gemeinsame Dateiliste für Installation und Deinstallation steht in [setup.nsi](../installer/setup.nsi). Prüfe bei einem Wechsel der Laufzeitbibliotheken auch die DLLs, Qt-Plug-ins und Lizenzdateien.
+5. Der Tag startet beide Builds erneut. Erst wenn beide erfolgreich sind, erstellt GitHub einen **Entwurf** unter [Releases](https://github.com/pquandt/dropsFussel/releases). Prüfe ZIP und EXE, ergänze die Versionshinweise und klicke auf **Publish release**. Für spätere Versionen verwende jeweils einen neuen Tag wie `v1.0.1`.
+
+### Release-Pakete lokal nachbauen
+
+Verwende Qt 6.7.3 aus dem offiziellen Qt-Paket mit dem jeweiligen Qt-`bin`-Ordner im `PATH`. Setze `CMAKE_PREFIX_PATH` auf dessen übergeordneten Ordner. Für LZ4 braucht CMake beim ersten Lauf Internetzugang.
+
+- macOS auf Apple Silicon mit Qt `clang_64` und Xcode Command Line Tools – `bash installer/macos.sh` erzeugt `build/Drops-und-Fussel-macOS-arm64.zip`.
+- Windows mit Qt `win64_msvc2019_64`, Visual Studio 2022 (C++), PowerShell ab 7.4 und NSIS 3 im Standardordner – `./installer/windows.ps1` erzeugt `build/Drops-und-Fussel-Setup-x64.exe`. Verwende dafür ein frisches Build-Verzeichnis ohne vcpkg-Cache.
 
 ## Linux
 

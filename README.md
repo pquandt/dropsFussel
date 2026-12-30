@@ -6,7 +6,24 @@ Drops und Fussel sind zwei animierte Kater für deinen Desktop. Sie jagen ein Wo
 
 [Alle 30 Szenen ansehen](docs/Szenen.png) · [Selbst bauen und testen](docs/Build.md)
 
-## Windows-Installation
+## Download und Installation
+
+Öffne die [GitHub-Releases](https://github.com/pquandt/dropsFussel/releases) und wähle unter **Assets** die Datei für dein System. Falls dort noch kein Release steht, kannst du die App [selbst bauen](docs/Build.md). **Code → Download ZIP** und **Source code** enthalten nur den Quellcode.
+
+| System | Datei |
+| --- | --- |
+| Mac mit Apple Silicon (M1 oder neuer) | `Drops-und-Fussel-macOS-arm64.zip` |
+| Windows 10 oder 11 (x64) | `Drops-und-Fussel-Setup-x64.exe` |
+
+### macOS
+
+1. Entpacke das ZIP per Doppelklick.
+2. Ziehe **Drops und Fussel.app** nach **Programme**. Bei einem Update beende zuerst die laufende App über die orange Pfote und ersetze die alte Version.
+3. Öffne die App aus **Programme**. Die orange Pfote oben in der Menüleiste öffnet das Menü.
+
+Die App ist lokal signiert und hat keine Apple-Notarisierung. macOS kann beim ersten Öffnen den Start blockieren.
+
+### Windows
 
 1. Öffne `Drops-und-Fussel-Setup-x64.exe` mit einem Doppelklick.
 2. Klicke auf **Installieren**. Du brauchst keine Administratorrechte.
@@ -18,18 +35,9 @@ Für ein Update beendest du die App und öffnest das neue Setup. Zum Entfernen s
 
 Das Setup für Windows 10 und 11 (x64) ist ohne Herausgebersignatur. Windows kann beim Öffnen eine Warnung anzeigen.
 
-## Weitere Startmöglichkeiten
+### Linux
 
-| System | Aus dem Quellcode bauen | Pfotenmenü öffnen |
-| --- | --- | --- |
-| macOS auf Apple Silicon | [Anleitung für macOS](docs/Build.md#macos) | Orange Pfote in der Menüleiste anklicken |
-| Windows 10 oder 11, x64 | [Anleitung für Windows](docs/Build.md#windows) | Rechtsklick auf die Pfote im Infobereich |
-| Linux mit KDE Plasma unter Wayland | [Anleitung für Linux](docs/Build.md#linux) | Rechtsklick auf die Pfote im Systemabschnitt |
-
-GitHubs **Code → Download ZIP** enthält den Quellcode. Wenn du bereits ein fertiges App-Paket hast, kannst du direkt starten.
-
-- **macOS** – Entpacke das ZIP, ziehe `Drops und Fussel.app` nach „Programme“ und öffne die App. Das Paket für Apple Silicon ab macOS 12 ist lokal signiert. Da es keine Apple-Notarisierung hat, kann macOS den Start blockieren.
-- **Windows als portable Version** – Entpacke das gesamte ZIP und starte `Windows/Katzen.exe`. Lass die DLLs, den Ordner `platforms` und `posen.bin` neben der EXE. Das Programm hat keine Herausgebersignatur.
+Für KDE Plasma unter Wayland gibt es eine [Bauanleitung](docs/Build.md#linux). Das Menü öffnest du per Rechtsklick auf die Pfote im Systemabschnitt.
 
 ## Ein ruhiger Katzenalltag
 

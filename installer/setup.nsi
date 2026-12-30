@@ -15,8 +15,8 @@ ManifestDPIAware true
 ShowInstDetails nevershow
 ShowUninstDetails nevershow
 
-!define MUI_ICON "pfote.ico"
-!define MUI_UNICON "pfote.ico"
+!define MUI_ICON "Katzen.ico"
+!define MUI_UNICON "Katzen.ico"
 !define MUI_WELCOMEFINISHPAGE_BITMAP "katzen.bmp"
 !define MUI_WELCOMEPAGE_TITLE "Drops und Fussel installieren"
 !define MUI_WELCOMEPAGE_TEXT "Die beiden Kater ziehen auf deinem Desktop ein.$\r$\n$\r$\nDie App wird für dein Benutzerkonto installiert. Du findest sie danach im Startmenü unter „Drops und Fussel“.$\r$\n$\r$\nKlicke auf „Installieren“, um loszulegen."
@@ -59,14 +59,12 @@ FunctionEnd
   !insertmacro ${action} "Qt6Core.dll"
   !insertmacro ${action} "Qt6Gui.dll"
   !insertmacro ${action} "Qt6Widgets.dll"
-  !insertmacro ${action} "libc++.dll"
-  !insertmacro ${action} "libunwind.dll"
+  !include "..\build\runtime.nsh"
   !insertmacro ${action} "platforms\qwindows.dll"
   !insertmacro ${action} "platforms\qoffscreen.dll"
   !insertmacro ${action} "posen.bin"
   !insertmacro ${action} "Lizenzen\GPL-3.0-only.txt"
   !insertmacro ${action} "Lizenzen\LGPL-3.0-only.txt"
-  !insertmacro ${action} "Lizenzen\LLVM-MinGW.txt"
   !insertmacro ${action} "Lizenzen\LZ4.txt"
   !insertmacro ${action} "Lizenzen\Hinweise.txt"
 !macroend
@@ -82,12 +80,12 @@ Section
   SetOutPath "$INSTDIR"
   CreateDirectory "$INSTDIR\platforms"
   CreateDirectory "$INSTDIR\Lizenzen"
-  File "pfote.ico"
+  File "Katzen.ico"
   !insertmacro AppFiles CopyOne
   WriteUninstaller "$INSTDIR\Deinstallieren.exe"
-  CreateShortcut "$SMPROGRAMS\${APP}.lnk" "$INSTDIR\Katzen.exe" "" "$INSTDIR\pfote.ico"
+  CreateShortcut "$SMPROGRAMS\${APP}.lnk" "$INSTDIR\Katzen.exe" "" "$INSTDIR\Katzen.ico"
   WriteRegStr HKCU "${KEY}" "DisplayName" "${APP}"
-  WriteRegStr HKCU "${KEY}" "DisplayIcon" "$INSTDIR\pfote.ico"
+  WriteRegStr HKCU "${KEY}" "DisplayIcon" "$INSTDIR\Katzen.ico"
   WriteRegStr HKCU "${KEY}" "InstallLocation" "$INSTDIR"
   WriteRegStr HKCU "${KEY}" "UninstallString" '"$INSTDIR\Deinstallieren.exe"'
   WriteRegDWORD HKCU "${KEY}" "NoModify" 1
@@ -99,7 +97,7 @@ Section "Uninstall"
   !insertmacro CheckClosed
   Delete "$SMPROGRAMS\${APP}.lnk"
   !insertmacro AppFiles DeleteOne
-  Delete "$INSTDIR\pfote.ico"
+  Delete "$INSTDIR\Katzen.ico"
   Delete "$INSTDIR\Deinstallieren.exe"
   RMDir "$INSTDIR\platforms"
   RMDir "$INSTDIR\Lizenzen"
