@@ -87,8 +87,46 @@ struct Show {
     return scene == Walk || scene == Diagonal || scene == High ||
            scene == Low || scene == Chase || scene == Flee;
   }
+  double restDuration = 0;
   double duration() const {
+    if (restDuration > 0)
+      return restDuration;
     return scene == Flee ? 2.45 : scenes[scene].seconds;
+  }
+
+  // Nur den ruhigen Mittelteil wiederholen. Hinlegen und Aufstehen laufen
+  // jeweils einmal, auch wenn der Posencache verwendet wird.
+  double poseAge() const {
+    if (!restDuration || age < 4)
+      return age;
+    const double length = scenes[scene].seconds;
+    if (duration() - age <= 4)
+      return length - (duration() - age);
+    const double span = length - 8;
+    const double phase = std::fmod(age - 4, 2 * span);
+    return 4 + std::min(phase, 2 * span - phase);
+  }
+
+  void play(Scene next) {
+    start(next);
+    auto *rng = QRandomGenerator::global();
+    switch (next) {
+    case Sit:
+    case Guard:
+      restDuration = rng->bounded(120, 301);
+      break;
+    case Cuddle:
+      restDuration = rng->bounded(240, 541);
+      break;
+    case Nap:
+      restDuration = rng->bounded(480, 841);
+      break;
+    case Curl:
+      restDuration = 20 * 60;
+      break;
+    default:
+      break;
+    }
   }
   int direction = 1;
   Scene scene = Tease;
@@ -100,7 +138,7 @@ struct Show {
     dy = fy = top;
     span = width;
     base = span * .46;
-    queue = {Diagonal, Face, Sit, Roll, Low};
+    queue = {Sit, Face, Walk, Yawn, Curl, Stretch, Blink, Cuddle};
     scene = Tease;
     start(Tease);
     sample();
@@ -113,6 +151,7 @@ struct Show {
       top = std::clamp(dy, 4., bottom);
     }
     scene = next;
+    restDuration = 0;
     age = 0;
     direction = base < (span - 140) / 2 ? 1 : -1;
     double distance = scene == Walk       ? 235
@@ -159,28 +198,34 @@ struct Show {
     age += dt;
     if (age >= duration()) {
       if (queue.isEmpty()) {
-        QList<Scene> play = {Wash,    Watch, Blink,     Stalk, Rally, Tease,
+        QList<Scene> games = {Wash,    Watch, Blink,     Stalk, Rally, Tease,
                              Scratch, Face,  Roll,      Arch,  Sniff, Wander,
                              Bound,   Yarn,  Butterfly, Leaf,  Knead, Boop};
-        std::shuffle(play.begin(), play.end(), *QRandomGenerator::global());
+        auto &rng = *QRandomGenerator::global();
+        std::shuffle(games.begin(), games.end(), rng);
         QList<Scene> moves = {Walk, Diagonal, Chase, High, Low};
-        QList<Scene> rests = {Sit, Guard, Nap, Curl, Cuddle};
-        std::shuffle(rests.begin(), rests.end(), *QRandomGenerator::global());
-        for (int i = 0; i < 5; i++) {
-          queue << play.takeFirst() << play.takeFirst() << moves[i];
-          if (i % 2 == 0)
-            queue << play.takeFirst();
-          if (rests[i] == Curl)
-            queue << Yawn;
-          queue << rests[i];
-          if (rests[i] == Curl)
-            queue << Stretch;
+        std::shuffle(moves.begin(), moves.end(), rng);
+        // Zehn kurze Spielphasen mit je ein bis drei Aktionen.
+        for (int round = 0; round < 2; ++round) {
+          QList<Scene> rests = {Sit, Guard, Nap, Curl, Cuddle};
+          std::shuffle(rests.begin(), rests.end(), rng);
+          for (int i = 0; i < 5; ++i) {
+            queue << games.takeFirst();
+            if (i != 0)
+              queue << games.takeFirst();
+            if (i % 2 == round)
+              queue << moves.takeFirst();
+            if (rests[i] == Curl)
+              queue << Yawn;
+            queue << rests[i];
+            if (rests[i] == Curl)
+              queue << Stretch;
+          }
         }
-        queue.append(play);
         if (queue.first() == scene)
           queue.swapItemsAt(0, 1);
       }
-      start(queue.takeFirst());
+      play(queue.takeFirst());
     }
     sample();
   }
@@ -191,7 +236,7 @@ struct Show {
     d = Pose{base};
     f = Pose{base + 94};
     f.dir = -1;
-    double u = age;
+    double u = poseAge();
     auto pulse = [&](double begin, double end, double edge) {
       return ease((u - begin) / edge) * ease((end - u) / edge);
     };

@@ -90,7 +90,7 @@ public:
   bool draw(QPainter &p, const Show &s, int part) {
     if (s.scene == Flee || offsets.isEmpty() || s.time < s.lookUntil)
       return false;
-    int i = std::min(count(s.scene) - 1, int(s.age * rate(s.scene)));
+    int i = std::min(count(s.scene) - 1, int(s.poseAge() * rate(s.scene)));
     for (int j = 0; j < s.scene; j++)
       i += count(j);
     const Pose &pose = part == 1 ? s.drops : s.fussel;

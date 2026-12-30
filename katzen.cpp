@@ -162,7 +162,7 @@ public:
     return QSizeF(area.size()) / k;
   }
   void reset() {
-    wechsel = {};
+    wechsel.phase = Wechsel::Normal;
     auto size = stageSize();
     showtime.reset(size.width(), size.height());
     redraw();
@@ -275,15 +275,13 @@ int main(int argc, char **argv) {
   QSettings prefs("Patrick", "DropsUndFussel");
   w.scale = prefs.value("scale", 1.65).toDouble();
   w.showtime.floorOnly = prefs.value("floor", false).toBool();
-  QScreen *target = w.screen();
-  for (auto sc : app.screens())
-    if (sc->size().width() > target->size().width())
-      target = sc;
-  w.select(target);
+  w.wechsel.setAutomatic(prefs.value("autoSwitch", false).toBool());
+  w.select(app.primaryScreen());
   w.reset();
   QObject::connect(&app, &QGuiApplication::screenRemoved, &w,
                    [&](QScreen *removed) {
                      if (w.target == removed && app.primaryScreen()) {
+                       w.wechsel.elapsed = 0;
                        w.select(app.primaryScreen());
                        w.reset();
                      }
@@ -346,6 +344,13 @@ int main(int argc, char **argv) {
     syncMouse();
   };
   QObject::connect(hide, &QAction::triggered, toggle);
+  auto automatic = menu.addAction("Wechseln (alle 15 Minuten)");
+  automatic->setCheckable(true);
+  automatic->setChecked(w.wechsel.automatic);
+  QObject::connect(automatic, &QAction::toggled, [&](bool on) {
+    w.wechsel.setAutomatic(on);
+    prefs.setValue("autoSwitch", on);
+  });
   auto next = menu.addAction("Zum nächsten Bildschirm");
   QObject::connect(&menu, &QMenu::aboutToShow, [&] {
     next->setEnabled(app.screens().size() > 1 &&
@@ -394,7 +399,7 @@ int main(int argc, char **argv) {
         toggle();
       if (w.wechsel.phase != Wechsel::Normal)
         w.reset();
-      w.showtime.start(Scene(j));
+      w.showtime.play(Scene(j));
       w.showtime.sample();
       w.redraw();
       w.clock.start();

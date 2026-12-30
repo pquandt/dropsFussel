@@ -5,11 +5,19 @@
 struct Wechsel {
   enum Phase { Normal, Leaving, Arriving };
   Phase phase = Normal;
-  int remaining = 2;
+  static constexpr double interval = 15 * 60;
+  bool automatic = false;
+  double elapsed = 0;
   int direction = 1;
   double relativeHeight = 1;
 
+  void setAutomatic(bool enabled) {
+    automatic = enabled;
+    elapsed = 0;
+  }
+
   void leave(Show &s) {
+    elapsed = 0;
     phase = Leaving;
     s.start(Walk);
     direction = s.base + 47 < s.span / 2 ? -1 : 1;
@@ -20,13 +28,22 @@ struct Wechsel {
 
   template <typename NextScreen>
   void advance(Show &s, double dt, bool multiple, NextScreen nextScreen) {
+    if (!multiple)
+      elapsed = 0;
+    else if (automatic && phase == Normal)
+      elapsed += dt;
+
+    // Bei langen Ruhephasen vor dem Bildschirmwechsel sanft aufstehen.
+    if (automatic && multiple && elapsed >= interval && s.restDuration > 0 &&
+        s.age >= 4)
+      s.restDuration = std::min(s.restDuration, s.age + 4);
+
     if (s.age + dt < s.duration() || s.scene == Flee) {
       s.advance(dt);
       return;
     }
     if (phase == Arriving) {
       phase = Normal;
-      remaining = 3;
     } else if (phase == Leaving) {
       phase = Arriving;
       const QSizeF size = nextScreen();
@@ -42,7 +59,7 @@ struct Wechsel {
                 s.top};
       s.sample();
       return;
-    } else if (multiple && --remaining == 0) {
+    } else if (automatic && multiple && elapsed >= interval) {
       leave(s);
       return;
     }

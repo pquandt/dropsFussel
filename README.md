@@ -1,6 +1,6 @@
 # Drops und Fussel
 
-Drops und Fussel sind zwei animierte Kater für deinen Desktop. Sie jagen ein Wollknäuel, beobachten einen Schmetterling oder schlafen nebeneinander ein. Wenn du mehrere Bildschirme nutzt, ziehen sie gemeinsam von einem zum nächsten.
+Drops und Fussel sind zwei animierte Kater für deinen Desktop. Sie jagen ein Wollknäuel, beobachten einen Schmetterling oder schlafen nebeneinander ein. Auf Wunsch ziehen sie gemeinsam von einem Bildschirm zum nächsten.
 
 ![Drops und Fussel nebeneinander auf grünem Hintergrund](docs/Vorschau.png)
 
@@ -19,13 +19,20 @@ GitHubs **Code → Download ZIP** enthält den Quellcode. Wenn du bereits ein fe
 - **macOS** – Entpacke das ZIP, ziehe `Drops und Fussel.app` nach „Programme“ und öffne die App. Das Paket für Apple Silicon ab macOS 12 ist lokal signiert. Da es keine Apple-Notarisierung hat, kann macOS den Start blockieren.
 - **Windows** – Entpacke das gesamte ZIP und starte `Windows/Katzen.exe`. Lass die DLLs, den Ordner `platforms` und `posen.bin` neben der EXE. Das Programm hat keine Herausgebersignatur.
 
+## Ein ruhiger Katzenalltag
+
+Zwischen kurzen Spielphasen machen es sich die beiden gemütlich. Sie sitzen zwei bis fünf Minuten zusammen, kuscheln vier bis neun Minuten oder dösen acht bis vierzehn Minuten. Wenn sie sich zum Schlafen einrollen, bleiben sie bis zu 20 Minuten liegen. Beim Spielen, Strecken und Laufen bewegen sie sich im gewohnten Tempo.
+
+Über „Szene abspielen“ kannst du die Ruhepause jederzeit unterbrechen. Wenn du sie beim Arbeiten versehentlich aufscheuchst, kannst du „Mit der Maus verscheuchen“ im Pfotenmenü ausschalten.
+
 ## Mehrere Bildschirme
 
-Das Duo startet auf dem breitesten Bildschirm. Nach den ersten zwei Szenen laufen beide über den Rand hinaus und auf dem nächsten Bildschirm von der Gegenseite wieder herein. Danach wechseln sie alle drei Szenen. Die Reihenfolge folgt der Monitorliste von Qt.
+Drops und Fussel starten auf dem **Hauptbildschirm** und bleiben standardmäßig dort. Im Pfotenmenü hast du zwei Möglichkeiten.
 
-Mit **„Zum nächsten Bildschirm“** im Pfotenmenü kannst du den Wechsel jederzeit selbst starten. Während des Übergangs pausiert die Mausreaktion.
+- **Zum nächsten Bildschirm** schickt beide einmalig weiter. Das funktioniert auch bei ausgeschaltetem automatischem Wechsel.
+- **Wechseln (alle 15 Minuten)** schickt die Kater nach etwa 15 Minuten gemeinsam weiter. Dafür stehen sie auch aus einer längeren Schlafpause auf. Nach einem manuellen Wechsel beginnen die 15 Minuten von vorn. Beim Ausblenden pausiert die Zeit.
 
-Neue Bildschirme kommen automatisch in die Runde. Ziehst du den gerade genutzten Monitor ab, starten die Kater auf dem Hauptbildschirm neu. Auf einem einzelnen Bildschirm bleiben sie dort. Gespiegelte Anzeigen zeigen dasselbe Bild.
+Die App merkt sich, ob „Wechseln“ eingeschaltet ist. Nach einem Neustart beginnen beide wieder auf dem Hauptbildschirm. Neu angeschlossene Monitore kommen automatisch in die Runde. Ziehst du den gerade genutzten Bildschirm ab, kehren die Kater auf den Hauptbildschirm zurück.
 
 ## Bedienung
 
