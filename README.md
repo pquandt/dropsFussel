@@ -6,7 +6,19 @@ Drops und Fussel sind zwei animierte Kater für deinen Desktop. Sie jagen ein Wo
 
 [Alle 30 Szenen ansehen](docs/Szenen.png) · [Selbst bauen und testen](docs/Build.md)
 
-## Loslegen
+## Windows-Installation
+
+1. Öffne `Drops-und-Fussel-Setup-x64.exe` mit einem Doppelklick.
+2. Klicke auf **Installieren**. Du brauchst keine Administratorrechte.
+3. Lass **Drops und Fussel jetzt starten** angehakt und klicke auf **Fertigstellen**.
+
+Später kannst du die App über das Startmenü öffnen. Die orange Pfote findest du unten rechts in der Taskleiste, eventuell hinter dem kleinen Pfeil. Zum Beenden klickst du mit der rechten Maustaste auf die Pfote und wählst **Beenden**.
+
+Für ein Update beendest du die App und öffnest das neue Setup. Zum Entfernen suchst du in den Windows-Einstellungen unter **Apps** nach „Drops und Fussel“ und wählst **Deinstallieren**. Persönliche Einstellungen bleiben erhalten.
+
+Das Setup für Windows 10 und 11 (x64) ist ohne Herausgebersignatur. Windows kann beim Öffnen eine Warnung anzeigen.
+
+## Weitere Startmöglichkeiten
 
 | System | Aus dem Quellcode bauen | Pfotenmenü öffnen |
 | --- | --- | --- |
@@ -17,11 +29,11 @@ Drops und Fussel sind zwei animierte Kater für deinen Desktop. Sie jagen ein Wo
 GitHubs **Code → Download ZIP** enthält den Quellcode. Wenn du bereits ein fertiges App-Paket hast, kannst du direkt starten.
 
 - **macOS** – Entpacke das ZIP, ziehe `Drops und Fussel.app` nach „Programme“ und öffne die App. Das Paket für Apple Silicon ab macOS 12 ist lokal signiert. Da es keine Apple-Notarisierung hat, kann macOS den Start blockieren.
-- **Windows** – Entpacke das gesamte ZIP und starte `Windows/Katzen.exe`. Lass die DLLs, den Ordner `platforms` und `posen.bin` neben der EXE. Das Programm hat keine Herausgebersignatur.
+- **Windows als portable Version** – Entpacke das gesamte ZIP und starte `Windows/Katzen.exe`. Lass die DLLs, den Ordner `platforms` und `posen.bin` neben der EXE. Das Programm hat keine Herausgebersignatur.
 
 ## Ein ruhiger Katzenalltag
 
-Zwischen kurzen Spielphasen machen es sich die beiden gemütlich. Sie sitzen zwei bis fünf Minuten zusammen, kuscheln vier bis neun Minuten oder dösen acht bis vierzehn Minuten. Wenn sie sich zum Schlafen einrollen, bleiben sie bis zu 20 Minuten liegen. Beim Spielen, Strecken und Laufen bewegen sie sich im gewohnten Tempo.
+Zwischen kurzen Spielphasen machen es sich die beiden gemütlich. Sie sitzen zwei bis fünf Minuten zusammen, kuscheln vier bis neun Minuten oder dösen acht bis vierzehn Minuten. Wenn sie sich zum Schlafen einrollen, bleiben sie bis zu 20 Minuten liegen. Wie lange die beiden für einen Spaziergang brauchen, hängt von der Strecke ab.
 
 Über „Szene abspielen“ kannst du die Ruhepause jederzeit unterbrechen. Wenn du sie beim Arbeiten versehentlich aufscheuchst, kannst du „Mit der Maus verscheuchen“ im Pfotenmenü ausschalten.
 
@@ -44,7 +56,6 @@ Klicks gehen durch die Kater hindurch. Über die orange Pfote kannst du beide au
 | Größe | Zwischen 100 und 240 Prozent wählen, voreingestellt sind 165 Prozent |
 | Nur am unteren Rand | Beide Kater am unteren Bildschirmrand halten |
 | Mit der Maus verscheuchen | Bei Annäherung weichen die Kater aus. Danach haben sie vier Sekunden Ruhe. |
-| Energiesparmodus | Die Bildrate für die aktuelle Sitzung reduzieren |
 | Beenden | Die App schließen |
 
 Größe, Mausreaktion und Randmodus bleiben nach dem Neustart erhalten.

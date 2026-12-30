@@ -88,7 +88,9 @@ public:
     return file.pos() == file.size();
   }
   bool draw(QPainter &p, const Show &s, int part) {
-    if (s.scene == Flee || offsets.isEmpty() || s.time < s.lookUntil)
+    // Lange Ruhephasen brauchen eine fortlaufende Uhr für Atmung und Blick.
+    if (s.restDuration || s.scene == Flee || offsets.isEmpty() ||
+        s.time < s.lookUntil)
       return false;
     int i = std::min(count(s.scene) - 1, int(s.poseAge() * rate(s.scene)));
     for (int j = 0; j < s.scene; j++)

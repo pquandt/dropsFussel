@@ -91,20 +91,26 @@ struct Show {
   double duration() const {
     if (restDuration > 0)
       return restDuration;
-    return scene == Flee ? 2.45 : scenes[scene].seconds;
+    if (scene == Flee)
+      return 2.45;
+    if (route()) {
+      // Gleiche Schrittlänge und Geschwindigkeit auch bei kurzen Wegen.
+      const double distance = std::hypot(goal.x() - base, goal.y() - top);
+      const double speed = scene == Chase ? 155. : 88.;
+      return std::max(1.4, .56 + distance / speed);
+    }
+    return scenes[scene].seconds;
   }
 
-  // Nur den ruhigen Mittelteil wiederholen. Hinlegen und Aufstehen laufen
-  // jeweils einmal, auch wenn der Posencache verwendet wird.
+  // Nur die Haltung verlängern. Blick, Atmung und Ohren laufen in Echtzeit.
   double poseAge() const {
-    if (!restDuration || age < 4)
+    if (!restDuration)
       return age;
     const double length = scenes[scene].seconds;
-    if (duration() - age <= 4)
-      return length - (duration() - age);
-    const double span = length - 8;
-    const double phase = std::fmod(age - 4, 2 * span);
-    return 4 + std::min(phase, 2 * span - phase);
+    const double remaining = duration() - age;
+    if (remaining <= 4)
+      return length - remaining;
+    return std::min(age, length - 4);
   }
 
   void play(Scene next) {
@@ -359,7 +365,7 @@ struct Show {
     case Sit:
       d.sit = pulse(.1, 35.9, .85);
       f.sit = pulse(1.5, 35, .75);
-      f.gaze = sin(u * .52);
+      f.gaze = sin(age * .52);
       d.soft = pulse(8, 21, 1);
       break;
     case Cuddle:
@@ -370,7 +376,7 @@ struct Show {
     case Guard:
       d.nap = pulse(.1, 27.8, 1.3);
       f.sit = pulse(.6, 27, .7);
-      f.gaze = sin(u * .8);
+      f.gaze = sin(age * .8);
       f.tilt = .35 * f.gaze;
       break;
     case Wander: {
@@ -432,11 +438,13 @@ struct Show {
     case Chase:
     case Walk: {
       bool flee = scene == Flee;
+      const double seconds = duration();
+      const bool right = goal.x() > base;
       auto move = [&](Pose &a, double &y, bool black) {
         QPointF src = flee ? (black ? fromF : fromD) : QPointF(a.x, y);
         double delay = flee ? (black == (direction > 0) ? .11 : .35)
-                            : (black == (direction > 0) ? .08 : .38);
-        double z = std::clamp((u - delay) / (duration() - delay - .18), 0., 1.);
+                            : (black == right ? .08 : .38);
+        double z = std::clamp((u - delay) / (seconds - delay - .18), 0., 1.);
         double v = flee ? 1 - pow(1 - z, 2) : z - .08 * sin(2 * M_PI * z);
         QPointF diff = goal + QPointF(black ? 94 : 0, 0) - src;
         a.x = src.x() + diff.x() * v;
@@ -452,8 +460,12 @@ struct Show {
       if (flee) {
         d.ears = pulse(0, 1, .23);
         f.hop = 16 * jump(.12, .48);
-      } else
-        f.hop = 9 * jump(1.8, .55) + 8 * jump(2.45, .51);
+      } else {
+        if (seconds >= 2.55)
+          f.hop = 9 * jump(1.8, .55);
+        if (seconds >= 3.15)
+          f.hop += 8 * jump(2.45, .51);
+      }
       break;
     }
     default:
@@ -466,12 +478,10 @@ struct Show {
     }
   }
   int delay() const {
-    if ((scene == Nap || scene == Sit || scene == Guard || scene == Curl ||
-         scene == Cuddle) &&
-        age > 3 && age < duration() - 3)
-      return 500;
-    if (scene == Scratch || scene == Flee || scene == Chase)
-      return 50;
-    return scene == Blink || scene == Nap ? 110 : 60;
+    if (route() || drops.walks || fussel.walks)
+      return 33;
+    if (restDuration && age > 3 && age < duration() - 3)
+      return scene == Sit || scene == Guard ? 80 : 125;
+    return scene == Scratch ? 50 : 60;
   }
 };

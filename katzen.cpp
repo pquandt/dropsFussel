@@ -81,7 +81,6 @@ public:
   CatWindow second;
   QTimer tick;
   QElapsedTimer clock;
-  bool eco = false;
   void advance() {
     if (stopping) {
       QCoreApplication::quit();
@@ -97,8 +96,6 @@ public:
                       return stageSize();
                     });
     int interval = showtime.delay();
-    if (eco)
-      interval = std::max(interval, 145);
     if (tick.interval() != interval)
       tick.setInterval(interval);
     redraw();
@@ -406,9 +403,6 @@ int main(int argc, char **argv) {
       w.tick.start(60);
     });
   }
-  auto low = menu.addAction("Energiesparmodus");
-  low->setCheckable(true);
-  QObject::connect(low, &QAction::toggled, [&](bool on) { w.eco = on; });
   menu.addSeparator();
   QObject::connect(&tray, &QSystemTrayIcon::activated, [&](auto reason) {
 #ifdef Q_OS_MACOS

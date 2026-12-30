@@ -42,6 +42,16 @@ Start-Process build/win/Release/katzen.exe -ArgumentList '--preview' -Wait
 ./build/win/Release/katzen.exe
 ```
 
+### Windows-Installer aus dem portablen Paket bauen
+
+Das deutsche Setup verwendet NSIS 3. Es übernimmt die Dateien der portablen **LLVM-MinGW**-Version aus `build/Windows`. Entpacke dazu das Windows-ZIP unter `build/`, sodass `build/Windows/Katzen.exe` vorhanden ist. Die obige Visual-Studio-Version hat andere Laufzeitbibliotheken.
+
+```sh
+makensis -INPUTCHARSET UTF8 installer/setup.nsi
+```
+
+Unter Windows verwende `makensis.exe /INPUTCHARSET UTF8 installer\setup.nsi`. Das Ergebnis ist `build/Drops-und-Fussel-Setup-x64.exe`. Die gemeinsame Dateiliste für Installation und Deinstallation steht in [setup.nsi](../installer/setup.nsi). Prüfe bei einem Wechsel der Laufzeitbibliotheken auch die DLLs, Qt-Plug-ins und Lizenzdateien.
+
 ## Linux
 
 Für KDE Plasma unter Wayland brauchst du einen C++20-fähigen g++, pkg-config und die Entwicklungspakete für Qt 6 (Widgets, D-Bus und moc), LayerShellQt für Qt 6 und LZ4.

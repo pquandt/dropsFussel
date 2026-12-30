@@ -1,5 +1,24 @@
 #include "wechsel.h"
 int main() {
+  // Kurze Wege dürfen keine volle Bildschirmüberquerung dauern.
+  Show moving;
+  moving.reset(500, 280);
+  moving.start(Low);
+  if (moving.duration() >= 3 || moving.delay() > 40)
+    return 11;
+  double walk = moving.duration();
+  moving.start(Chase);
+  if (moving.duration() >= walk)
+    return 12;
+  // Die Blickrichtung soll beim Wechsel zum Aufstehen stetig bleiben.
+  moving.play(Guard);
+  moving.age = moving.duration() - 4.01;
+  moving.sample();
+  double gaze = moving.fussel.gaze;
+  moving.advance(.02);
+  if (std::abs(gaze - moving.fussel.gaze) > .02 || moving.delay() > 100)
+    return 13;
+
   Show resting;
   resting.reset(1280, 720);
   resting.play(Curl);
@@ -55,7 +74,10 @@ int main() {
       return 3;
     // Ein manueller Wechsel kurz vor Ablauf startet die Wartezeit neu.
     transition.leave(s);
-    if (!run(910) || changes != 2 || transition.phase != Wechsel::Normal)
+    for (int i = 0; i < 30 && transition.phase != Wechsel::Normal; ++i)
+      if (!run(1))
+        return 4;
+    if (!run(899) || changes != 2 || transition.phase != Wechsel::Normal)
       return 4;
     // Ein langer Schlaf darf den Monitorwechsel nicht um 20 Minuten verzögern.
     s.play(Curl);
