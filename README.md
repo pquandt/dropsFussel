@@ -1,60 +1,58 @@
 # Drops und Fussel
 
-Zwei animierte Kater für KDE Plasma unter Wayland. Drops und Fussel laufen über den Bildschirm, spielen und schlafen. Die App wählt den breitesten Monitor und läuft lokal ohne Ton oder Autostart.
+Drops und Fussel sind zwei animierte Kater für deinen Desktop. Sie jagen ein Wollknäuel, beobachten einen Schmetterling oder schlafen nebeneinander ein. Wenn du mehrere Bildschirme nutzt, ziehen sie gemeinsam von einem zum nächsten.
 
-![Drops und Fussel](docs/Vorschau.png)
+![Drops und Fussel nebeneinander auf grünem Hintergrund](docs/Vorschau.png)
 
-## Bauen und starten
+[Alle 30 Szenen ansehen](docs/Szenen.png) · [Selbst bauen und testen](docs/Build.md)
 
-Du brauchst einen C++20-fähigen g++, pkg-config und die Entwicklungspakete für Qt 6 (Widgets, D-Bus und moc), LayerShellQt für Qt 6 und LZ4.
+## Loslegen
 
-Führe im Projektordner diese Befehle aus.
+| System | Aus dem Quellcode bauen | Pfotenmenü öffnen |
+| --- | --- | --- |
+| macOS auf Apple Silicon | [Anleitung für macOS](docs/Build.md#macos) | Orange Pfote in der Menüleiste anklicken |
+| Windows 10 oder 11, x64 | [Anleitung für Windows](docs/Build.md#windows) | Rechtsklick auf die Pfote im Infobereich |
+| Linux mit KDE Plasma unter Wayland | [Anleitung für Linux](docs/Build.md#linux) | Rechtsklick auf die Pfote im Systemabschnitt |
 
-```sh
-sh build.sh
-./katzen
-```
+GitHubs **Code → Download ZIP** enthält den Quellcode. Wenn du bereits ein fertiges App-Paket hast, kannst du direkt starten.
 
-Der Build erzeugt das Programm, das Pfotensymbol, eine Vorschau und rund 116 MiB komprimierte Posen in `posen.bin`. Lass diese Datei neben dem Programm liegen. Ohne sie zeichnet die App die Posen live und benötigt mehr CPU-Leistung.
+- **macOS** – Entpacke das ZIP, ziehe `Drops und Fussel.app` nach „Programme“ und öffne die App. Das Paket für Apple Silicon ab macOS 12 ist lokal signiert. Da es keine Apple-Notarisierung hat, kann macOS den Start blockieren.
+- **Windows** – Entpacke das gesamte ZIP und starte `Windows/Katzen.exe`. Lass die DLLs, den Ordner `platforms` und `posen.bin` neben der EXE. Das Programm hat keine Herausgebersignatur.
+
+## Mehrere Bildschirme
+
+Das Duo startet auf dem breitesten Bildschirm. Nach den ersten zwei Szenen laufen beide über den Rand hinaus und auf dem nächsten Bildschirm von der Gegenseite wieder herein. Danach wechseln sie alle drei Szenen. Die Reihenfolge folgt der Monitorliste von Qt.
+
+Mit **„Zum nächsten Bildschirm“** im Pfotenmenü kannst du den Wechsel jederzeit selbst starten. Während des Übergangs pausiert die Mausreaktion.
+
+Neue Bildschirme kommen automatisch in die Runde. Ziehst du den gerade genutzten Monitor ab, starten die Kater auf dem Hauptbildschirm neu. Auf einem einzelnen Bildschirm bleiben sie dort. Gespiegelte Anzeigen zeigen dasselbe Bild.
 
 ## Bedienung
 
-Ein Linksklick auf die orange Pfote im Systemabschnitt blendet beide aus und hält den Timer an. Ein weiterer Klick holt sie zurück. Rechtsklick öffnet das Menü mit „Beenden“. Plasma kann das Symbol unter dem Aufklapppfeil sammeln.
+Klicks gehen durch die Kater hindurch. Über die orange Pfote kannst du beide ausblenden und die Animation pausieren. Unter Windows und KDE geht das auch per Linksklick. Bei Vollbild laufen die Animationen weiter.
 
-## Pfotenmenü
+| Im Pfotenmenü | Wirkung |
+| --- | --- |
+| Szene abspielen | Eine der 30 Szenen direkt starten |
+| Größe | Zwischen 100 und 240 Prozent wählen, voreingestellt sind 165 Prozent |
+| Nur am unteren Rand | Beide Kater am unteren Bildschirmrand halten |
+| Mit der Maus verscheuchen | Bei Annäherung weichen die Kater aus. Danach haben sie vier Sekunden Ruhe. |
+| Energiesparmodus | Die Bildrate für die aktuelle Sitzung reduzieren |
+| Beenden | Die App schließen |
 
-- Unter „Szene abspielen“ lassen sich alle 30 Szenen in drei Gruppen ausprobieren. Hier findest du die [Übersicht aller Szenen](docs/Szenen.png).
-- „Größe“ reicht von 100 bis 240 Prozent. Vorgabe sind 165 Prozent.
-- „Nur am unteren Rand“ beschränkt die Ausflüge. Bei Vollbild erfolgt keine automatische Pause.
-- „Mit der Maus verscheuchen“ lässt die Kater bei Annäherung ausweichen. Nach dem Loslaufen sind vier Sekunden lang keine weiteren Schreckreaktionen möglich. Klicks gehen durch die Katzen hindurch.
-- Der Energiesparmodus reduziert die Bildrate für die aktuelle Sitzung. Größe, Mausreaktion und Randmodus bleiben nach dem Neustart erhalten.
+Größe, Mausreaktion und Randmodus bleiben nach dem Neustart erhalten.
 
-Solange Mausreaktion und Anzeige aktiv sind, meldet ein temporäres KWin-Skript Zeigerkoordinaten über den lokalen Sitzungsbus an die App. Es zeichnet keine Wege oder Klicks auf. Ausblenden, Ausschalten der Mausreaktion und reguläres Beenden entladen das Skript. Nach einem Absturz kann es mit folgendem Befehl entfernt werden.
+## Maus und Datenschutz
+
+Die App läuft lokal, ohne Ton oder Autostart. Sie speichert weder Mauswege noch Klicks. Die Zeigerposition wird nur abgefragt, wenn die Kater sichtbar sind und die Mausreaktion eingeschaltet ist. Windows und macOS nutzen dafür Qt, KDE ein temporäres KWin-Skript und den lokalen Sitzungsbus.
+
+<details>
+<summary>KWin-Skript nach einem Absturz entfernen</summary>
+
+Beim Ausblenden, Ausschalten der Mausreaktion oder regulären Beenden entlädt die App das Skript automatisch. Nach einem Absturz kannst du es selbst entfernen.
 
 ```sh
 qdbus6 org.kde.KWin /Scripting org.kde.kwin.Scripting.unloadScript de.patrick.Katzen
 ```
 
-## Tests
-
-Nach dem Build kannst du die Laufbewegungen prüfen und die Szenenübersicht ohne laufenden Desktop erzeugen.
-
-```sh
-g++ -std=c++20 -fPIC -O2 gangtest.cpp -o .gangtest $(pkg-config --cflags --libs Qt6Widgets) -llz4
-./.gangtest
-QT_QPA_PLATFORM=offscreen ./katzen --frames
-```
-
-Der Gangtest schreibt `gangprobe.png`. Der Szenentest simuliert vier Bildschirmbreiten und erstellt `Szenen.png`.
-
-Für einen kurzen Test unter Wayland beende die laufende Instanz und starte `./katzen --test`. Der Test endet nach 6,5 Sekunden.
-
-## Quellcode
-
-- katzen.cpp steuert Wayland-Fenster, Menü, Timer und Vorschau.
-- zeichnung.h zeichnet die Kater und definiert die Körperbewegungen.
-- regie.h kombiniert die Bewegungen und regelt Reihenfolge, Dauer und Laufwege.
-- buehne.h zeichnet die Szene mit Spielzeug und Insekten.
-- maus.h verbindet die App mit KWin.
-- gang.h berechnet die Schritte und Pfotenpositionen.
-- cache.h erzeugt und lädt die komprimierten Posen.
+</details>

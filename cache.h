@@ -1,4 +1,7 @@
 #pragma once
+#include <QCoreApplication>
+#include <QFile>
+#include <QSaveFile>
 #include "regie.h"
 #include <lz4.h>
 
@@ -9,10 +12,14 @@ class SpriteCache {
   QImage sheet{2 * W, H, QImage::Format_ARGB32_Premultiplied};
   QByteArray compressed =
       QByteArray(LZ4_compressBound(bytes), Qt::Uninitialized);
+#ifdef Q_OS_MACOS
+  QFile file{QCoreApplication::applicationDirPath() + "/../Resources/posen.bin"};
+#else
   QFile file{QCoreApplication::applicationDirPath() + "/posen.bin"};
+#endif
   QList<qint64> offsets;
   static int rate(int i) {
-    if (i == Sleep || i == Curl || i == Sit || i == Cuddle || i == Guard)
+    if (i == Nap || i == Curl || i == Sit || i == Cuddle || i == Guard)
       return 6;
     return i == Scratch || i == Chase ? 20 : 16;
   }

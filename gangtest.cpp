@@ -1,5 +1,5 @@
 #include "cache.h"
-#include <QtWidgets>
+#include <QCoreApplication>
 int main(int argc, char **argv) {
   QCoreApplication app(argc, argv);
   SpriteCache c;

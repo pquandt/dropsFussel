@@ -1,4 +1,6 @@
 #pragma once
+#include <QRandomGenerator>
+#include <QLineF>
 #include "zeichnung.h"
 
 enum Scene {
@@ -10,7 +12,7 @@ enum Scene {
   Stretch,
   Rally,
   Yawn,
-  Sleep,
+  Nap,
   Walk,
   Scratch,
   Face,
@@ -91,8 +93,9 @@ struct Show {
   int direction = 1;
   Scene scene = Tease;
   QList<Scene> queue;
+  static double floorLevel(double height) { return height - 104 - 52 * height / 1440; }
   void reset(double width, double height = 600) {
-    bottom = height - 104 - 52 * height / 1440;
+    bottom = floorLevel(height);
     top = bottom;
     dy = fy = top;
     span = width;
@@ -132,12 +135,12 @@ struct Show {
     auto dist = [&](Pose a, double y) {
       return QLineF(point, {a.x, y + 66 - a.hop}).length();
     };
-    double near = std::min(dist(drops, dy), dist(fussel, fy));
+    double distanceToMouse = std::min(dist(drops, dy), dist(fussel, fy));
     mouse = point;
     lookUntil = time + .5;
-    if (near > 155)
+    if (distanceToMouse > 155)
       lookUntil = -1;
-    if (near > 50)
+    if (distanceToMouse > 50)
       return false;
     start(Flee);
     cooldown = time + 4;
@@ -161,7 +164,7 @@ struct Show {
                              Bound,   Yarn,  Butterfly, Leaf,  Knead, Boop};
         std::shuffle(play.begin(), play.end(), *QRandomGenerator::global());
         QList<Scene> moves = {Walk, Diagonal, Chase, High, Low};
-        QList<Scene> rests = {Sit, Guard, Sleep, Curl, Cuddle};
+        QList<Scene> rests = {Sit, Guard, Nap, Curl, Cuddle};
         std::shuffle(rests.begin(), rests.end(), *QRandomGenerator::global());
         for (int i = 0; i < 5; i++) {
           queue << play.takeFirst() << play.takeFirst() << moves[i];
@@ -274,7 +277,7 @@ struct Show {
       f.yawn = pulse(2.55, 5.4, 1);
       f.tilt = pulse(.4, 2.4, .65);
       break;
-    case Sleep:
+    case Nap:
       d.nap = pulse(0, 18.86, 1.55);
       f.nap = pulse(.8, 18.55, 1.1);
       break;
@@ -418,12 +421,12 @@ struct Show {
     }
   }
   int delay() const {
-    if ((scene == Sleep || scene == Sit || scene == Guard || scene == Curl ||
+    if ((scene == Nap || scene == Sit || scene == Guard || scene == Curl ||
          scene == Cuddle) &&
         age > 3 && age < duration() - 3)
       return 500;
     if (scene == Scratch || scene == Flee || scene == Chase)
       return 50;
-    return scene == Blink || scene == Sleep ? 110 : 60;
+    return scene == Blink || scene == Nap ? 110 : 60;
   }
 };

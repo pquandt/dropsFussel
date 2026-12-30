@@ -1,5 +1,6 @@
 #pragma once
-#include <QtGui>
+#include <QPainter>
+#include <QPainterPath>
 #include <algorithm>
 #include <array>
 #include "gang.h"
@@ -92,12 +93,12 @@ inline void cat(QPainter &p, Pose a, bool fussel, double t) {
     const double licking=.5+.5*sin(t*7);
 
     auto leg=[&](int i){
-        const bool front=i>=2, far=i%2;
-        const QColor c=far?shade:fur;
-        const double h=a.phase+(far?M_PI:0)+(front?1.95:0);
+        const bool front=i>=2, farSide=i%2;
+        const QColor c=farSide?shade:fur;
+        const double h=a.phase+(farSide?M_PI:0)+(front?1.95:0);
         const double reach=i==2?a.paw:0, lk=i==2?a.lick:0, r=front?y:yh;
         const double wash=i==2?a.washFace:0, scr=i==0?a.scratch:0, up=std::max({lk,wash,scr,a.roll,reach});
-        const double x=(front?sx:hx+2)+(far?5:-2);
+        const double x=(front?sx:hx+2)+(farSide?5:-2);
         const Pfote punkt=a.walks?pfote(h,fussel):Pfote{};
         double foot=x+2+punkt.vor+17*reach+(front?17*st+7*n+4*cr:-3*st+3*cr);
         double fy=-5-punkt.hoch-18*reach;
@@ -108,18 +109,18 @@ inline void cat(QPainter &p, Pose a, bool fussel, double t) {
         auto pull=[&](double k,double tx,double ty,double cx,double cy){
             foot=mix(foot,tx,k);fy=mix(fy,ty,k);ex=mix(ex,cx,k);ey=mix(ey,cy,k);
         };
-        pull(a.sit*(1-up),front?(far?20:13):(far?4:-1),-5,front?x:-20,front?-14:-3);
+        pull(a.sit*(1-up),front?(farSide?20:13):(farSide?4:-1),-5,front?x:-20,front?-14:-3);
         pull(a.curl,front?14:-6,-6,x,-8);
-        pull(a.arch,front?(far?19:11):(far?-7:-15),-5,x+(front?2:-4),-14);
+        pull(a.arch,front?(farSide?19:11):(farSide?-7:-15),-5,x+(front?2:-4),-14);
         const double wig=2.5*sin(t*6+i*1.7);
-        pull(a.roll,(front?(far?18:7):(far?-8:-20))+wig,(front?-37:-33)+(far?-2:1)+.6*wig,x+(front?5:-5),-25);
+        pull(a.roll,(front?(farSide?18:7):(farSide?-8:-20))+wig,(front?-37:-33)+(farSide?-2:1)+.6*wig,x+(front?5:-5),-25);
         pull(wash,kx+8+1.5*sin(t*5),ky+1+6*sin(t*5),kx+21,y+6);
         const double rub=sin(t*24);
         pull(scr,kx-17+1.5*rub,ky-5+4*rub,-31,-31);
         const double ry=std::min(r+4*(1-a.roll),-7.);
         QPainterPath path({x,ry});path.quadTo(ex,ey,foot,fy);
         const double lw=front?7.6:8.2;
-        if(far)stroke(path,c,lw);
+        if(farSide)stroke(path,c,lw);
         else{
             // Im Rumpf blendet der Umriss einer gehobenen Pfote aus, außen bleibt er erhalten
             const double keep=p.opacity(), fade=(i==2&&lk+wash>0)||scr>0?0:std::max(reach,a.roll);
@@ -128,7 +129,7 @@ inline void cat(QPainter &p, Pose a, bool fussel, double t) {
             if(fade>0){p.save();p.setClipPath(outside,Qt::IntersectClip);p.drawPath(path);p.restore();}
             line(c,lw);p.drawPath(path);
         }
-        if(!far){
+        if(!farSide){
             // Schulter und Schenkel gehen ohne harte Kante in den Körper über
             p.setPen(Qt::NoPen);
             p.setBrush(c);p.drawEllipse(QPointF(x,ry-1),front?6.6:8.2,6.6);

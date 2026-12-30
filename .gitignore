@@ -1,4 +1,5 @@
 # Build und Tests
+/build/
 /katzen
 /katzen-neu
 /moc_maus.cpp

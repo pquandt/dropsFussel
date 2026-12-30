@@ -1,13 +1,34 @@
 #include <csignal>
 static volatile std::sig_atomic_t stopping = 0;
+#include <QtGlobal>
+#ifdef Q_OS_LINUX
+#define KDE_LAYER
 #include <LayerShellQt/Window>
+#endif
+#include <QActionGroup>
+#include <QApplication>
+#include <QDir>
+#include <QElapsedTimer>
+#include <QLockFile>
+#include <QMenu>
+#include <QPaintEvent>
+#include <QPointer>
 #include <QRasterWindow>
-#include <QtWidgets>
+#include <QScreen>
+#include <QSettings>
+#include <QStandardPaths>
+#include <QSystemTrayIcon>
+#include <QTimer>
 #include <cmath>
 
 #include "buehne.h"
 #include "cache.h"
+#include "wechsel.h"
+#ifdef KDE_LAYER
 #include "maus.h"
+#else
+#include "desktopmaus.h"
+#endif
 class CatWindow : public QRasterWindow {
 public:
   SpriteCache cache;
@@ -15,18 +36,28 @@ public:
   Show *state = nullptr;
   int part = 0;
   double zoom = 1;
-  QPoint pos;
+  QRect area;
+  QPoint windowOrigin;
   void render(Show &s, int which, double k) {
     state = &s;
     part = which;
     zoom = k;
     double x = which == 1 ? s.drops.x : s.fussel.x;
     double y = which == 1 ? s.dy : s.fy;
-    QPoint origin(qRound((x - (which == 1 ? 66 : 92)) * k), qRound(y * k));
-    if (pos != origin) {
-      pos = origin;
-      LayerShellQt::Window::get(this)->setMargins({pos.x(), pos.y(), 0, 0});
-    }
+    QPoint pos(qRound((x - (which == 1 ? 66 : 92)) * k), qRound(y * k));
+    // Das Fenster bleibt auch beim Verlassen innerhalb des Monitors.
+    QPoint bounded(
+        std::clamp(pos.x(), 0, std::max(0, area.width() - width())),
+        std::clamp(pos.y(), 0, std::max(0, area.height() - height())));
+#ifdef KDE_LAYER
+    if (bounded != windowOrigin)
+      LayerShellQt::Window::get(this)->setMargins(
+          {bounded.x(), bounded.y(), 0, 0});
+#else
+    if (position() != area.topLeft() + bounded)
+      setPosition(area.topLeft() + bounded);
+#endif
+    windowOrigin = bounded;
     update();
   }
   void paintEvent(QPaintEvent *e) override {
@@ -35,7 +66,7 @@ public:
     p.fillRect(e->rect(), Qt::transparent);
     p.setCompositionMode(QPainter::CompositionMode_SourceOver);
     p.setRenderHint(QPainter::Antialiasing);
-    p.translate(-pos);
+    p.translate(-windowOrigin);
     p.scale(zoom, zoom);
     if (cached && cache.draw(p, *state, part)) {
       if (part == 2)
@@ -57,7 +88,14 @@ public:
       return;
     }
 
-    showtime.advance(std::min(.6, clock.restart() / 1000.));
+    const auto screens = QGuiApplication::screens();
+    wechsel.advance(showtime, std::min(.6, clock.restart() / 1000.),
+                    screens.size() > 1, [&] {
+                      const auto next =
+                          (screens.indexOf(target.data()) + 1) % screens.size();
+                      select(screens.at(next));
+                      return stageSize();
+                    });
     int interval = showtime.delay();
     if (eco)
       interval = std::max(interval, 145);
@@ -66,13 +104,78 @@ public:
     redraw();
   }
   double scale = 1.65;
+  Wechsel wechsel;
+  QPointer<QScreen> target;
+  bool active = false;
+  void select(QScreen *sc) {
+    if (target)
+      disconnect(target, nullptr, this, nullptr);
+    target = sc;
+    for (CatWindow *c : {static_cast<CatWindow *>(this), &second}) {
+      c->hide();
+      c->destroy();
+      c->setScreen(target);
+      c->windowOrigin = {-1, -1};
+      QSurfaceFormat fmt;
+      fmt.setAlphaBufferSize(8);
+      c->setFormat(fmt);
+      c->setFlags(Qt::FramelessWindowHint | Qt::WindowTransparentForInput |
+                  Qt::WindowDoesNotAcceptFocus
+#ifndef KDE_LAYER
+#ifdef Q_OS_WIN
+                  | Qt::Tool
+#endif
+                  | Qt::WindowStaysOnTopHint | Qt::NoDropShadowWindowHint
+#endif
+      );
+#ifdef KDE_LAYER
+      using L = LayerShellQt::Window;
+      auto layer = L::get(c);
+      layer->setScreen(target);
+      layer->setScope("drops-fussel");
+      layer->setAnchors(L::Anchors(L::AnchorTop) | L::AnchorLeft);
+      layer->setLayer(L::LayerTop);
+      layer->setExclusiveZone(-1);
+      layer->setKeyboardInteractivity(L::KeyboardInteractivityNone);
+#endif
+    }
+
+    connect(sc, &QScreen::geometryChanged, this, &Duo::reset);
+#ifndef KDE_LAYER
+    connect(sc, &QScreen::availableGeometryChanged, this, &Duo::reset);
+#endif
+  }
   double sizeFactor() const {
-    return std::max(.01, std::min({screen()->size().width() / 500.,
-                                   screen()->size().height() / 240., scale}));
+    return std::max(
+        .01, std::min({area.width() / 500., area.height() / 240., scale}));
+  }
+  QSizeF stageSize() {
+#ifdef KDE_LAYER
+    area = target->geometry();
+#else
+    area = target->availableGeometry();
+#endif
+    second.area = area;
+    double k = sizeFactor();
+    resize(qCeil(134 * k), qCeil(102 * k));
+    second.resize(qCeil(160 * k), qCeil(102 * k));
+    return QSizeF(area.size()) / k;
+  }
+  void reset() {
+    wechsel = {};
+    auto size = stageSize();
+    showtime.reset(size.width(), size.height());
+    redraw();
   }
   void redraw() {
     render(showtime, 1, sizeFactor());
     second.render(showtime, 2, sizeFactor());
+    if (active) {
+      if (!isVisible())
+        show();
+      if (!second.isVisible())
+        second.show();
+    }
   }
 };
 int frames() {
@@ -153,11 +256,18 @@ int main(int argc, char **argv) {
     p.end();
     return !img.save("Vorschau.png");
   }
+#ifdef KDE_LAYER
   if (app.platformName() != "wayland")
     return 2;
-  QLockFile lock(
-      QStandardPaths::writableLocation(QStandardPaths::RuntimeLocation) +
-      "/drops-fussel.lock");
+  auto lockDir =
+      QStandardPaths::writableLocation(QStandardPaths::RuntimeLocation);
+#else
+  auto lockDir =
+      QStandardPaths::writableLocation(QStandardPaths::AppLocalDataLocation);
+  if (!QDir().mkpath(lockDir))
+    return 2;
+#endif
+  QLockFile lock(lockDir + "/drops-fussel.lock");
   if (!lock.tryLock())
     return 0;
   Duo w;
@@ -169,39 +279,21 @@ int main(int argc, char **argv) {
   for (auto sc : app.screens())
     if (sc->size().width() > target->size().width())
       target = sc;
-  for (CatWindow *c : {static_cast<CatWindow *>(&w), &w.second}) {
-    c->setScreen(target);
-    QSurfaceFormat fmt;
-    fmt.setAlphaBufferSize(8);
-    c->setFormat(fmt);
-    c->setFlags(Qt::FramelessWindowHint | Qt::WindowTransparentForInput |
-                Qt::WindowDoesNotAcceptFocus);
-    using L = LayerShellQt::Window;
-    auto layer = L::get(c);
-    layer->setScreen(target);
-    layer->setScope("drops-fussel");
-    layer->setAnchors(L::Anchors(L::AnchorTop) | L::AnchorLeft);
-    layer->setLayer(L::LayerTop);
-    layer->setExclusiveZone(-1);
-    layer->setKeyboardInteractivity(L::KeyboardInteractivityNone);
-  }
-  auto reset = [&] {
-    double k = w.sizeFactor();
-    w.resize(qCeil(134 * k), qCeil(102 * k));
-    w.second.resize(qCeil(160 * k), qCeil(102 * k));
-    w.showtime.reset(w.screen()->size().width() / k,
-                     w.screen()->size().height() / k);
-    w.redraw();
-  };
-  reset();
-  QObject::connect(target, &QScreen::geometryChanged, &w, reset);
+  w.select(target);
+  w.reset();
+  QObject::connect(&app, &QGuiApplication::screenRemoved, &w,
+                   [&](QScreen *removed) {
+                     if (w.target == removed && app.primaryScreen()) {
+                       w.select(app.primaryScreen());
+                       w.reset();
+                     }
+                   });
   QObject::connect(&w.tick, &QTimer::timeout, &w, &Duo::advance);
   bridge.handle = [&](QPointF global) {
-    if (!w.isVisible())
+    if (!w.active || w.wechsel.phase != Wechsel::Normal)
       return;
 
-    if (w.showtime.pointer((global - w.screen()->geometry().topLeft()) /
-                           w.sizeFactor())) {
+    if (w.showtime.pointer((global - w.area.topLeft()) / w.sizeFactor())) {
       w.redraw();
       w.clock.start();
       w.tick.start(50);
@@ -214,11 +306,12 @@ int main(int argc, char **argv) {
   mouse->setCheckable(true);
   mouse->setChecked(prefs.value("mouse", true).toBool());
   auto syncMouse = [&] {
-    bool use = w.isVisible() && mouse->isChecked();
+    bool use = w.active && mouse->isChecked();
+#ifdef KDE_LAYER
     bool ok = bridge.enable(use);
     if (use)
       QTimer::singleShot(1500, &app, [&, ok] {
-        if (w.isVisible() && mouse->isChecked() && (!ok || !bridge.received)) {
+        if (w.active && mouse->isChecked() && (!ok || !bridge.received)) {
           mouse->setChecked(false);
           bridge.enable(false);
           tray.showMessage("Drops und Fussel",
@@ -226,29 +319,48 @@ int main(int argc, char **argv) {
                            "Mausreaktion ist aus.");
         }
       });
+#else
+    bridge.enable(use);
+#endif
   };
   QObject::connect(mouse, &QAction::triggered, [&](bool on) {
     prefs.setValue("mouse", on);
-    std::signal(SIGTERM, w.isVisible() ? +[](int) { stopping = 1; } : SIG_DFL);
+    std::signal(SIGTERM, w.active ? +[](int) { stopping = 1; } : SIG_DFL);
     syncMouse();
   });
   auto toggle = [&] {
-    if (w.isVisible()) {
+    if (w.active) {
+      w.active = false;
       w.tick.stop();
       w.second.hide();
       w.hide();
       hide->setText("Einblenden");
     } else {
-      w.show();
-      w.second.show();
+      w.active = true;
+      w.redraw();
       w.clock.start();
       w.tick.start(50);
       hide->setText("Ausblenden");
     }
-    std::signal(SIGTERM, w.isVisible() ? +[](int) { stopping = 1; } : SIG_DFL);
+    std::signal(SIGTERM, w.active ? +[](int) { stopping = 1; } : SIG_DFL);
     syncMouse();
   };
   QObject::connect(hide, &QAction::triggered, toggle);
+  auto next = menu.addAction("Zum nächsten Bildschirm");
+  QObject::connect(&menu, &QMenu::aboutToShow, [&] {
+    next->setEnabled(app.screens().size() > 1 &&
+                     w.wechsel.phase == Wechsel::Normal);
+  });
+  QObject::connect(next, &QAction::triggered, [&] {
+    if (app.screens().size() < 2 || w.wechsel.phase != Wechsel::Normal)
+      return;
+    if (!w.active)
+      toggle();
+    w.wechsel.leave(w.showtime);
+    w.redraw();
+    w.clock.start();
+    w.tick.start(60);
+  });
   auto sizes = menu.addMenu("Größe");
   auto group = new QActionGroup(sizes);
   for (int percent : {100, 135, 165, 200, 240}) {
@@ -259,7 +371,7 @@ int main(int argc, char **argv) {
     QObject::connect(action, &QAction::triggered, [&, percent] {
       w.scale = percent / 100.;
       prefs.setValue("scale", w.scale);
-      reset();
+      w.reset();
     });
   }
   auto floor = menu.addAction("Nur am unteren Rand");
@@ -268,7 +380,7 @@ int main(int argc, char **argv) {
   QObject::connect(floor, &QAction::triggered, [&](bool on) {
     w.showtime.floorOnly = on;
     prefs.setValue("floor", on);
-    reset();
+    w.reset();
   });
   auto list = menu.addMenu("Szene abspielen");
   QMenu *scenesMenu = nullptr;
@@ -278,8 +390,10 @@ int main(int argc, char **argv) {
                                  : j == 10 ? "Katzenalltag"
                                            : "Ausflüge und Spiele");
     scenesMenu->addAction(QString::fromUtf8(scenes[j].name), [&, j] {
-      if (!w.isVisible())
+      if (!w.active)
         toggle();
+      if (w.wechsel.phase != Wechsel::Normal)
+        w.reset();
       w.showtime.start(Scene(j));
       w.showtime.sample();
       w.redraw();
@@ -292,29 +406,38 @@ int main(int argc, char **argv) {
   QObject::connect(low, &QAction::toggled, [&](bool on) { w.eco = on; });
   menu.addSeparator();
   QObject::connect(&tray, &QSystemTrayIcon::activated, [&](auto reason) {
+#ifdef Q_OS_MACOS
+    if (reason == QSystemTrayIcon::DoubleClick)
+#else
     if (reason == QSystemTrayIcon::Trigger)
+#endif
       toggle();
   });
   menu.addAction("Beenden", &app, &QApplication::quit);
   tray.setContextMenu(&menu);
   tray.setToolTip("Drops und Fussel");
   tray.show();
-  if (!QSystemTrayIcon::isSystemTrayAvailable())
+  if (!QSystemTrayIcon::isSystemTrayAvailable() &&
+      !app.arguments().contains("--test"))
     return 3;
   toggle();
   if (app.arguments().contains("--test")) {
     bool static escaped = false;
     QTimer::singleShot(800, &app, [&] {
       auto &s = w.showtime;
-      bridge.handle(w.screen()->geometry().topLeft() +
+      bridge.handle(w.area.topLeft() +
                     QPointF(s.drops.x, s.dy + 66) * w.sizeFactor());
       escaped = s.scene == Flee;
     });
     QTimer::singleShot(2500, &app, toggle);
+    QTimer::singleShot(2700, &app, [&] {
+      w.select(app.screens().last());
+      w.reset();
+    });
     QTimer::singleShot(3000, &app, toggle);
     QTimer::singleShot(6500, &app, [&] {
       qInfo() << w.isExposed() << w.size() << w.showtime.time;
-      fprintf(stderr, "KDE %dx%d visible=%d mouse=%d flee=%d\n", w.width(),
+      fprintf(stderr, "Qt %dx%d visible=%d mouse=%d flee=%d\n", w.width(),
               w.height(), w.isExposed(), bridge.received, escaped);
       app.exit(!w.isExposed() || !w.second.isExposed() || !bridge.received ||
                !escaped);
