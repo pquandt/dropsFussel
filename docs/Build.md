@@ -47,16 +47,16 @@ Start-Process build/win/Release/katzen.exe -ArgumentList '--preview' -Wait
 Der [Workflow Installationspakete](../.github/workflows/release.yml) baut beide Pakete aus demselben Commit. Er verwendet Qt 6.7.3 und lädt LZ4 1.10.0 mit Prüfsummenvergleich. Der Posencache entsteht beim Build. Die fertigen Pakete gehören in die Releases und bleiben lokal unter `build/`.
 
 1. Pushe die Änderungen einschließlich Workflow, Icons, Skripten und Lizenztexten auf `main`.
-2. Öffne [Actions → Installationspakete](https://github.com/pquandt/dropsFussel/actions/workflows/release.yml) und wähle **Run workflow** für `main`. Dieser Probelauf erzeugt nur Actions-Artefakte. Entpacke das äußere Artefakt-ZIP, um an das Mac-ZIP oder das Windows-Setup zu gelangen.
+2. Öffne [Actions → Installationspakete](https://github.com/pquandt/dropsFussel/actions/workflows/release.yml) und wähle **Run workflow** für `main`. Dieser Probelauf erzeugt nur Actions-Artefakte, die GitHub nach sieben Tagen löscht. Entpacke das äußere Artefakt-ZIP, um an das Mac-ZIP oder das Windows-Setup zu gelangen.
 3. Prüfe auf beiden Systemen Installation, Start, Pfotenmenü und Beenden. Prüfe unter Windows auch die Deinstallation.
-4. Lege für den geprüften Commit einen neuen Versions-Tag an und pushe ihn. Beispiel für die erste Version auf dem aktuellen Commit:
+4. Lege für den geprüften Commit einen neuen Versions-Tag an und pushe ihn, zum Beispiel:
 
 ```sh
-git tag v1.0.0
-git push origin v1.0.0
+git tag v1.0.1
+git push origin v1.0.1
 ```
 
-5. Der Tag startet beide Builds erneut. Erst wenn beide erfolgreich sind, erstellt GitHub einen **Entwurf** unter [Releases](https://github.com/pquandt/dropsFussel/releases). Prüfe ZIP und EXE, ergänze die Versionshinweise und klicke auf **Publish release**. Für spätere Versionen verwende jeweils einen neuen Tag wie `v1.0.1`.
+5. Der Tag startet beide Builds erneut. Erst wenn beide erfolgreich sind, erstellt GitHub einen **Entwurf** unter [Releases](https://github.com/pquandt/dropsFussel/releases). Prüfe ZIP und EXE, ergänze die Versionshinweise und klicke auf **Publish release**.
 
 ### Release-Pakete lokal nachbauen
 

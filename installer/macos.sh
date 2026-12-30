@@ -7,6 +7,7 @@ cmake -S . -B "$build" -DCMAKE_BUILD_TYPE=Release -DBUNDLE_LZ4=ON \
 cmake --build "$build" --parallel
 ctest --test-dir "$build" --output-on-failure
 stage=$(mktemp -d "$build/package.XXXXXX")
+trap 'rm -rf "$stage"' EXIT
 app="$stage/Drops und Fussel.app"
 ditto "$build/katzen.app" "$app"
 ditto installer/Lizenzen "$app/Contents/Resources/Lizenzen"
@@ -16,5 +17,6 @@ test -s "$app/Contents/Resources/posen.bin"
 test -s "$app/Contents/Resources/Katzen.icns"
 codesign --force --deep --sign - "$app"
 codesign --verify --deep --strict "$app"
-ditto -c -k --keepParent "$app" build/Drops-und-Fussel-macOS-arm64.zip
-echo "$app"
+zip=build/Drops-und-Fussel-macOS-arm64.zip
+ditto -c -k --keepParent "$app" "$zip"
+echo "$zip"

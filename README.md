@@ -8,12 +8,12 @@ Drops und Fussel sind zwei animierte Kater für deinen Desktop. Sie jagen ein Wo
 
 ## Download und Installation
 
-Öffne die [GitHub-Releases](https://github.com/pquandt/dropsFussel/releases) und wähle unter **Assets** die Datei für dein System. Falls dort noch kein Release steht, kannst du die App [selbst bauen](docs/Build.md). **Code → Download ZIP** und **Source code** enthalten nur den Quellcode.
+Lade die Datei für dein System herunter. Alle Versionen und Hinweise dazu stehen unter [Releases](https://github.com/pquandt/dropsFussel/releases).
 
-| System | Datei |
+| System | Download |
 | --- | --- |
-| Mac mit Apple Silicon (M1 oder neuer) | `Drops-und-Fussel-macOS-arm64.zip` |
-| Windows 10 oder 11 (x64) | `Drops-und-Fussel-Setup-x64.exe` |
+| Mac mit Apple Silicon (M1 oder neuer) | [Drops-und-Fussel-macOS-arm64.zip](https://github.com/pquandt/dropsFussel/releases/latest/download/Drops-und-Fussel-macOS-arm64.zip) |
+| Windows 10 oder 11 (x64) | [Drops-und-Fussel-Setup-x64.exe](https://github.com/pquandt/dropsFussel/releases/latest/download/Drops-und-Fussel-Setup-x64.exe) |
 
 ### macOS
 
@@ -21,7 +21,7 @@ Drops und Fussel sind zwei animierte Kater für deinen Desktop. Sie jagen ein Wo
 2. Ziehe **Drops und Fussel.app** nach **Programme**. Bei einem Update beende zuerst die laufende App über die orange Pfote und ersetze die alte Version.
 3. Öffne die App aus **Programme**. Die orange Pfote oben in der Menüleiste öffnet das Menü.
 
-Die App ist lokal signiert und hat keine Apple-Notarisierung. macOS kann beim ersten Öffnen den Start blockieren.
+Die App ist lokal signiert und hat keine Apple-Notarisierung. Falls macOS den ersten Start blockiert, öffne **Systemeinstellungen → Datenschutz & Sicherheit** und klicke auf **Dennoch öffnen**.
 
 ### Windows
 
